@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Пульт дня 9А</title>
+<style>
+  :root {
+    --bg: #0b0b0c; --card: #161618; --card-inner: #1f1f23;
+    --text: #f4f4f6; --muted: #8e8e93; --accent: #f59e0b;
+    --accent-dark: rgba(245, 158, 11, 0.16); --accent-glow: rgba(245, 158, 11, 0.35);
+    --border: #26262a; --btn-sec: #252529;
+  }
+  body.theme-green { --accent: #10b981; --accent-dark: rgba(16, 185, 129, 0.16); --accent-glow: rgba(16, 185, 129, 0.35); }
+  body.theme-blue { --accent: #3b82f6; --accent-dark: rgba(59, 130, 246, 0.16); --accent-glow: rgba(59, 130, 246, 0.35); }
+  body.theme-purple { --accent: #a855f7; --accent-dark: rgba(168, 85, 247, 0.16); --accent-glow: rgba(168, 85, 247, 0.35); }
+  body.theme-light {
+    --bg: #f2f2f7; --card: #ffffff; --card-inner: #f4f4f6;
+    --text: #1c1c1e; --muted: #6e6e73; --accent: #f59e0b;
+    --accent-dark: #fef3c7; --accent-glow: rgba(245, 158, 11, 0.3);
+    --border: #e5e5ea; --btn-sec: #e5e5ea;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+  body { background: var(--bg); color: var(--text); padding: 14px; max-width: 480px; margin: 0 auto; transition: background 0.3s, color 0.3s; }
+  button, .lesson-row, .habit-item, .grade-pill { transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.25s, box-shadow 0.25s; }
+  button:active, .lesson-row:active, .habit-item:active, .grade-pill:active { transform: scale(0.93); }
+  header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .title-wrap { display: flex; align-items: center; gap: 8px; }
+  h1 { font-size: 20px; font-weight: 700; }
+  .badge { background: var(--accent-dark); color: var(--accent); font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 99px; }
+  .header-btns { display: flex; gap: 8px; }
+  .pill-btn { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 6px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+  .color-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); display: inline-block; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 16px; margin-bottom: 12px; position: relative; overflow: hidden; transition: border-color 0.3s, box-shadow 0.3s; }
+  .card.running-glow { border-color: var(--accent); box-shadow: 0 0 20px var(--accent-dark); }
+  .card-head { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; }
+  .clock-row { display: flex; justify-content: space-between; align-items: flex-end; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+  .city { color: var(--accent); font-size: 12px; font-weight: 600; margin-bottom: 2px; }
+  .time { font-size: 32px; font-weight: 700; letter-spacing: 0.5px; line-height: 1; font-variant-numeric: tabular-nums; }
+  .date-box { text-align: right; font-size: 13px; color: var(--muted); line-height: 1.35; }
+  .weather-row { display: flex; justify-content: space-between; align-items: center; padding-top: 12px; font-size: 13px; }
+  .weather-temp { color: var(--muted); }
+  .weather-tip { color: var(--accent); font-weight: 600; }
+  @keyframes pulseTimer {
+    0%, 100% { transform: scale(1); text-shadow: 0 0 10px var(--accent-dark); }
+    50% { transform: scale(1.04); text-shadow: 0 0 24px var(--accent-glow); }
+  }
+  .timer-display { text-align: center; font-size: 48px; font-weight: 800; margin: 8px 0 16px; font-variant-numeric: tabular-nums; transition: color 0.3s; }
+  .timer-display.active { color: var(--accent); animation: pulseTimer 2s infinite ease-in-out; }
+  .timer-btns { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px; }
+  .btn-main { background: var(--accent); color: #000; border: none; border-radius: 12px; padding: 12px; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .btn-sub { background: var(--btn-sec); color: var(--text); border: none; border-radius: 12px; padding: 12px; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .progress-track { position: absolute; bottom: 0; left: 0; right: 0; height: 4px; background: var(--card-inner); }
+  .progress-fill { height: 100%; width: 100%; background: var(--accent); transition: width 1s linear, background 0.3s; }
+  .reset-link { color: var(--muted); text-transform: none; font-weight: 500; cursor: pointer; font-size: 12px; }
+  .status-banner { background: var(--accent-dark); color: var(--accent); text-align: center; padding: 10px; border-radius: 12px; font-size: 13px; font-weight: 600; margin-bottom: 12px; }
+  .days-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 14px; }
+  .day-btn { background: var(--card-inner); color: var(--text); border: none; border-radius: 10px; padding: 8px 0; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .day-btn.active { background: var(--accent); color: #000; }
+  .lesson-row { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--border); cursor: pointer; }
+  .lesson-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .lesson-left { display: flex; align-items: center; gap: 10px; font-size: 15px; }
+  .lesson-num { color: var(--muted); font-size: 13px; font-weight: 600; width: 20px; }
+  .room-badge { background: var(--accent-dark); color: var(--accent); font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 8px; }
+  .input-row { display: flex; gap: 8px; }
+  input[type="text"], select { width: 100%; background: var(--card-inner); border: 1px solid var(--border); color: var(--text); padding: 12px 14px; border-radius: 12px; font-size: 14px; outline: none; }
+  .btn-sq { background: var(--accent); color: #000; border: none; border-radius: 12px; width: 44px; flex-shrink: 0; font-size: 18px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .hw-list { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+  .hw-item { display: flex; justify-content: space-between; align-items: center; background: var(--card-inner); padding: 10px 12px; border-radius: 10px; font-size: 14px; }
+  .hw-item.done span { text-decoration: line-through; color: var(--muted); }
+  .del-btn { background: none; border: none; color: var(--muted); font-size: 16px; cursor: pointer; padding: 0 4px; }
+  .avg-score { color: var(--accent); font-size: 15px; font-weight: 700; }
+  .grade-btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
+  .grade-add { background: var(--card-inner); border: 1px solid var(--border); color: var(--text); padding: 10px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .grades-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; min-height: 28px; }
+  .grade-pill { background: var(--accent-dark); color: var(--accent); width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .grade-hint { background: var(--card-inner); text-align: center; padding: 10px; border-radius: 10px; font-size: 13px; color: var(--muted); }
+  .clear-subj { display: block; text-align: right; color: var(--muted); font-size: 12px; margin-top: 10px; cursor: pointer; }
+  .habit-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); cursor: pointer; font-size: 14px; }
+  .habit-item:last-child { border-bottom: none; }
+  .checkbox { width: 20px; height: 20px; border-radius: 6px; border: 2px solid var(--muted); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 12px; font-weight: 700; transition: 0.2s; }
+  .habit-item.checked .checkbox { background: var(--accent); border-color: var(--accent); color: #000; transform: scale(1.1); }
+  .habit-item.checked span { text-decoration: line-through; color: var(--muted); }
+  .morse-out { background: var(--card-inner); border-radius: 12px; padding: 12px 14px; margin-top: 10px; min-height: 42px; color: var(--accent); font-size: 18px; letter-spacing: 3px; font-weight: 700; word-break: break-all; }
+  .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); align-items: center; justify-content: center; z-index: 99; padding: 20px; }
+  .modal.open { display: flex; }
+  .modal-box { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 20px; text-align: center; max-width: 310px; width: 100%; }
+  .modal-box img { width: 200px; height: 200px; border-radius: 12px; margin: 14px auto; display: block; background: #fff; padding: 8px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="title-wrap"><h1>Пульт дня</h1><span class="badge">9А</span></div>
+  <div class="header-btns">
+    <button class="pill-btn" onclick="openQR()">QR</button>
+    <button class="pill-btn" onclick="nextTheme()"><span class="color-dot"></span>Цвет</button>
+  </div>
+</header>
+
+<div class="card">
+  <div class="clock-row">
+    <div><div class="city">Новосибирск</div><div class="time" id="clock">00:00:00</div></div>
+    <div class="date-box" id="dateBox">Пятница<br>11 Декабря</div>
+  </div>
+  <div class="weather-row">
+    <span class="weather-temp" id="weatherTemp">Новосибирск: -9°C</span>
+    <span class="weather-tip">Зарядка на улице</span>
+  </div>
+</div>
+
+<div class="card" id="timerCard">
+  <div class="card-head"><span>Фокус-таймер</span><span id="timerState">25 мин</span></div>
+  <div class="timer-display" id="timerDisplay">25:00</div>
+  <div class="timer-btns">
+    <button class="btn-main" onclick="startTimer()">Старт</button>
+    <button class="btn-sub" onclick="pauseTimer()">Пауза</button>
+    <button class="btn-sub" onclick="resetTimer()">Сброс</button>
+  </div>
+  <div class="progress-track"><div class="progress-fill" id="timerBar"></div></div>
+</div>
+
+<div class="card">
+  <div class="card-head"><span>Расписание (нажми чтобы изменить)</span><span class="reset-link" onclick="resetSchedule()">Сброс</span></div>
+  <div class="status-banner" id="lessonStatus">Уроки на сегодня закончились</div>
+  <div class="days-grid" id="daysGrid"></div>
+  <div id="lessonsList"></div>
+</div>
+
+<div class="card">
+  <div class="card-head"><span>Домашнее задание</span><span id="hwCount">0</span></div>
+  <div class="input-row">
+    <input type="text" id="hwInput" placeholder="Предмет и задание...">
+    <button class="btn-sq" onclick="addHW()">+</button>
+  </div>
+  <div class="hw-list" id="hwList"></div>
+</div>
+
+<div class="card">
+  <div class="card-head"><span>Оценки и средний балл</span><span class="avg-score" id="avgScore">0.00</span></div>
+  <select id="subjectSelect" onchange="renderGrades()"></select>
+  <div class="grade-btns">
+    <button class="grade-add" onclick="addGrade(5)">+5</button>
+    <button class="grade-add" onclick="addGrade(4)">+4</button>
+    <button class="grade-add" onclick="addGrade(3)">+3</button>
+    <button class="grade-add" onclick="addGrade(2)">+2</button>
+  </div>
+  <div class="grades-list" id="gradesList"></div>
+  <div class="grade-hint" id="gradeHint">Добавьте оценки по предмету</div>
+  <span class="clear-subj" onclick="clearSubject()">Очистить предмет</span>
+</div>
+
+<div class="card">
+  <div class="card-head"><span>Привычки</span><span id="habitCount">1 / 4</span></div>
+  <div id="habitsList"></div>
+</div>
+
+<div class="card">
+  <div class="card-head"><span>Тренажёр азбуки Морзе</span><span style="text-transform:none;">Слово</span></div>
+  <div class="input-row">
+    <input type="text" id="morseInput" placeholder="Введите слово..." oninput="updateMorse()">
+    <button class="btn-sq" onclick="playMorse()">▶</button>
+  </div>
+  <div class="morse-out" id="morseOut">· − · · ·</div>
+</div>
+
+<div class="modal" id="qrModal" onclick="this.classList.remove('open')">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <h3>QR-код пульта</h3>
+    <img id="qrImg" src="" alt="Загрузка QR...">
+    <div id="qrLinkText" style="font-size:12px; color:var(--muted); word-break:break-all; margin-bottom:12px;"></div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+      <button class="btn-main" onclick="copyPultLink()">Копировать</button>
+      <button class="btn-sub" onclick="changePultLink()">Ссылка</button>
+    </div>
+    <button class="btn-sub" style="width:100%" onclick="document.getElementById('qrModal').classList.remove('open')">Закрыть</button>
+  </div>
+</div>
+<script>
+const themes = ['', 'theme-green', 'theme-blue', 'theme-purple', 'theme-light'];
+let themeIdx = Number(localStorage.getItem('pult_t_idx')) || 0;
+function applyTheme() { document.body.className = themes[themeIdx]; }
+function nextTheme() {
+  themeIdx = (themeIdx + 1) % themes.length;
+  localStorage.setItem('pult_t_idx', themeIdx);
+  applyTheme();
+}
+applyTheme();
+
+function getSiteUrl() {
+  const saved = localStorage.getItem('pult_custom_url');
+  if (saved) return saved;
+  const href = window.location.href;
+  if (href.startsWith('file:') || href.includes('localhost')) {
+    return 'https://' + 'github.io/pult';
+  }
+  return href;
+}
+
+function openQR() {
+  const rawUrl = getSiteUrl();
+  const encoded = encodeURIComponent(rawUrl);
+  const img = document.getElementById('qrImg');
+  img.onerror = function() {
+    this.onerror = null;
+    this.src = 'https://' + 'quickchart.io' + '/qr?size=200&text=' + encoded;
+  };
+  img.src = 'https://' + 'https://qrserver.com' + '/v1/create-qr-code/?size=200x200&data=' + encoded;
+  document.getElementById('qrLinkText').textContent = rawUrl;
+  document.getElementById('qrModal').classList.add('open');
+}
+
+function copyPultLink() {
+  const url = getSiteUrl();
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(url).then(() => alert('Ссылка скопирована: ' + url));
+  } else {
+    prompt('Скопируй ссылку:', url);
+  }
+}
+
+function changePultLink() {
+  const cur = getSiteUrl();
+  const next = prompt('Вставь точную ссылку на свой сайт:', cur);
+  if (next && next.trim()) {
+    localStorage.setItem('pult_custom_url', next.trim());
+    openQR();
+  }
+}
+
+const daysRu = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
+const monthsRu = ['Января', 'Февраля', 'Марта', 'Апреля', 'Мая', 'Июня', 'Июля', 'Августа', 'Сентября', 'Октября', 'Ноября', 'Декабря'];
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock').textContent = now.toLocaleTimeString('ru-RU');
+  document.getElementById('dateBox').innerHTML = daysRu[now.getDay()] + '<br>' + now.getDate() + ' ' + monthsRu[now.getMonth()];
+}
+setInterval(updateClock, 1000); updateClock();
+
+const wUrl = 'https://' + 'https://open-meteo.com' + '/v1/forecast?latitude=55.0415&longitude=82.9346&current_weather=true';
+fetch(wUrl)
+  .then(r => r.json()).then(d => {
+    const t = Math.round(d.current_weather.temperature);
+    document.getElementById('weatherTemp').textContent = 'Новосибирск: ' + (t > 0 ? '+' + t : t) + '°C';
+  }).catch(() => {});
+
+const totalSec = 25 * 60;
+let timerSec = totalSec, timerInt = null;
+function renderTimer() {
+  const m = String(Math.floor(timerSec / 60)).padStart(2, '0');
+  const s = String(timerSec % 60).padStart(2, '0');
+  document.getElementById('timerDisplay').textContent = m + ':' + s;
+  document.getElementById('timerBar').style.width = ((timerSec / totalSec) * 100) + '%';
+}
+function startTimer() {
+  if (timerInt) return;
+  document.getElementById('timerDisplay').classList.add('active');
+  document.getElementById('timerCard').classList.add('running-glow');
+  document.getElementById('timerState').textContent = 'Идёт фокус...';
+  timerInt = setInterval(() => {
+    if (timerSec > 0) { timerSec--; renderTimer(); }
+    else { pauseTimer(); alert('Время фокус-сессии вышло!'); }
+  }, 1000);
+}
+function pauseTimer() {
+  clearInterval(timerInt); timerInt = null;
+  document.getElementById('timerDisplay').classList.remove('active');
+  document.getElementById('timerCard').classList.remove('running-glow');
+  document.getElementById('timerState').textContent = 'Пауза';
+}
+function resetTimer() {
+  pauseTimer(); timerSec = totalSec; renderTimer();
+  document.getElementById('timerState').textContent = '25 мин';
+}
+
+const defaultSchedule = {
+  'Пн': [{n:'Разговоры о важном', r:'каб. 20'}, {n:'Алгебра', r:'каб. 15'}, {n:'Русский язык', r:'каб. 20'}, {n:'История', r:'каб. 11'}, {n:'Физика', r:'каб. 25'}, {n:'Физкультура', r:'зал'}],
+  'Вт': [{n:'Геометрия', r:'каб. 15'}, {n:'Химия', r:'каб. 27'}, {n:'Биология', r:'каб. 28'}, {n:'Англ/Инф', r:'каб. 24'}, {n:'Литература', r:'каб. 20'}, {n:'География', r:'каб. 18'}],
+  'Ср': [{n:'Русский язык', r:'каб. 20'}, {n:'Алгебра', r:'каб. 15'}, {n:'Физика', r:'каб. 25'}, {n:'История', r:'каб. 11'}, {n:'Английский', r:'каб. 12'}, {n:'Физкультура', r:'зал'}],
+  'Чт': [{n:'Вероятность и стат.', r:'каб. 15'}, {n:'Химия', r:'каб. 27'}, {n:'Русский язык', r:'каб. 20'}, {n:'Биология', r:'каб. 28'}, {n:'География', r:'каб. 18'}, {n:'ОБЗР', r:'каб. 14'}],
+  'Пт': [{n:'Алгебра', r:'каб. 15'}, {n:'Геометрия', r:'каб. 15'}, {n:'Английский', r:'каб. 12'}, {n:'Информатика', r:'каб. 24'}, {n:'Физкультура', r:'зал'}, {n:'История', r:'каб. 11'}],
+  'Сб': [{n:'Общество', r:'каб. 11'}, {n:'Литература', r:'каб. 20'}, {n:'Физика', r:'каб. 25/26'}, {n:'Англ/Инф', r:'каб. 24'}, {n:'Литература', r:'каб. 20'}, {n:'Технология', r:'каб. 24'}]
+};
+let schedule = JSON.parse(localStorage.getItem('pult_sched')) || defaultSchedule;
+const dayKeys = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+const todayIdx = new Date().getDay();
+let activeDay = (todayIdx >= 1 && todayIdx <= 6) ? dayKeys[todayIdx - 1] : 'Пн';
+
+function renderSchedule() {
+  const grid = document.getElementById('daysGrid'); grid.innerHTML = '';
+  dayKeys.forEach(d => {
+    const b = document.createElement('button');
+    b.className = 'day-btn' + (d === activeDay ? ' active' : '');
+    b.textContent = d;
+    b.onclick = () => { activeDay = d; renderSchedule(); };
+    grid.appendChild(b);
+  });
+  const list = document.getElementById('lessonsList'); list.innerHTML = '';
+  schedule[activeDay].forEach((item, i) => {
+    const row = document.createElement('div');
+    row.className = 'lesson-row';
+    row.innerHTML = '<div class="lesson-left"><span class="lesson-num">0' + (i+1) + '</span><span>' + item.n + '</span></div><span class="room-badge">' + item.r + '</span>';
+    row.onclick = () => {
+      const newName = prompt('Название предмета:', item.n); if (newName === null) return;
+      const newRoom = prompt('Кабинет:', item.r); if (newRoom === null) return;
+      schedule[activeDay][i] = { n: newName || '—', r: newRoom || '—' };
+      localStorage.setItem('pult_sched', JSON.stringify(schedule)); renderSchedule();
+    };
+    list.appendChild(row);
+  });
+}
+function resetSchedule() {
+  if (confirm('Сбросить расписание к стандартному?')) {
+    schedule = JSON.parse(JSON.stringify(defaultSchedule));
+    localStorage.setItem('pult_sched', JSON.stringify(schedule)); renderSchedule();
+  }
+}
+renderSchedule();
+let hwData = JSON.parse(localStorage.getItem('pult_hw')) || [];
+function renderHW() {
+  document.getElementById('hwCount').textContent = hwData.filter(x => !x.done).length;
+  const list = document.getElementById('hwList'); list.innerHTML = '';
+  hwData.forEach((item, i) => {
+    const div = document.createElement('div');
+    div.className = 'hw-item' + (item.done ? ' done' : '');
+    div.innerHTML = '<span onclick="toggleHW(' + i + ')" style="flex:1;cursor:pointer">' + item.text + '</span><button class="del-btn" onclick="delHW(' + i + ')">✕</button>';
+    list.appendChild(div);
+  });
+}
+function addHW() {
+  const inp = document.getElementById('hwInput'); if (!inp.value.trim()) return;
+  hwData.push({ text: inp.value.trim(), done: false }); inp.value = '';
+  localStorage.setItem('pult_hw', JSON.stringify(hwData)); renderHW();
+}
+function toggleHW(i) { hwData[i].done = !hwData[i].done; localStorage.setItem('pult_hw', JSON.stringify(hwData)); renderHW(); }
+function delHW(i) { hwData.splice(i, 1); localStorage.setItem('pult_hw', JSON.stringify(hwData)); renderHW(); }
+renderHW();
+
+const subjects = ['Алгебра', 'Геометрия', 'Русский язык', 'Литература', 'Физика', 'Информатика', 'Английский язык', 'История', 'Обществознание', 'Химия', 'Биология', 'География'];
+let gradesData = JSON.parse(localStorage.getItem('pult_grades')) || { 'Алгебра': [5,5,5,5,4,4,4,3] };
+const sel = document.getElementById('subjectSelect');
+subjects.forEach(s => { const o = document.createElement('option'); o.value = s; o.textContent = s; sel.appendChild(o); });
+
+function renderGrades() {
+  const subj = sel.value, arr = gradesData[subj] || [];
+  const list = document.getElementById('gradesList'); list.innerHTML = '';
+  arr.forEach((g, i) => {
+    const p = document.createElement('div'); p.className = 'grade-pill'; p.textContent = g;
+    p.onclick = () => { arr.splice(i, 1); saveGrades(); }; list.appendChild(p);
+  });
+  if (!arr.length) {
+    document.getElementById('avgScore').textContent = '0.00';
+    document.getElementById('gradeHint').textContent = 'Добавьте оценки по предмету'; return;
+  }
+  const sum = arr.reduce((a, b) => a + b, 0), avg = sum / arr.length;
+  document.getElementById('avgScore').textContent = avg.toFixed(2);
+  if (avg >= 4.5) { document.getElementById('gradeHint').textContent = 'Отлично! Уже выходит пятёрка'; }
+  else {
+    let need = 0, curSum = sum, curLen = arr.length;
+    while (curSum / curLen < 4.5 && need < 50) { curSum += 5; curLen++; need++; }
+    const word = need === 1 ? 'пятёрка' : (need < 5 ? 'пятёрки' : 'пятёрок');
+    document.getElementById('gradeHint').textContent = 'До оценки «5» нужно ещё ' + need + ' ' + word + ' подряд';
+  }
+}
+function addGrade(val) { const s = sel.value; if (!gradesData[s]) gradesData[s] = []; gradesData[s].push(val); saveGrades(); }
+function clearSubject() { gradesData[sel.value] = []; saveGrades(); }
+function saveGrades() { localStorage.setItem('pult_grades', JSON.stringify(gradesData)); renderGrades(); }
+renderGrades();
+
+let habits = JSON.parse(localStorage.getItem('pult_habits')) || [
+  { text: 'Сделать домашнее задание', done: false },
+  { text: 'Почитать книгу 20 минут', done: true },
+  { text: 'Выпить 1.5 литра воды', done: false },
+  { text: 'Тренировка 2 часа', done: false }
+];
+function renderHabits() {
+  const doneCnt = habits.filter(h => h.done).length;
+  document.getElementById('habitCount').textContent = doneCnt + ' / ' + habits.length;
+  const box = document.getElementById('habitsList'); box.innerHTML = '';
+  habits.forEach((h, i) => {
+    const row = document.createElement('div');
+    row.className = 'habit-item' + (h.done ? ' checked' : '');
+    row.innerHTML = '<div class="checkbox">' + (h.done ? '✓' : '') + '</div><span>' + h.text + '</span>';
+    row.onclick = () => { habits[i].done = !habits[i].done; localStorage.setItem('pult_habits', JSON.stringify(habits)); renderHabits(); };
+    box.appendChild(row);
+  });
+}
+renderHabits();
+
+const morseMap = {'А':'·−','Б':'−···','В':'·−−','Г':'−−·','Д':'−··','Е':'·','Ё':'·','Ж':'···−','З':'−−··','И':'··','Й':'·−−−','К':'−·−','Л':'·−··','М':'−−','Н':'−·','О':'−−−','П':'·−−·','Р':'·−·','С':'···','Т':'−','У':'··−','Ф':'··−·','Х':'····','Ц':'−·−·','Ч':'−−−·','Ш':'−−−−','Щ':'−−·−','Ъ':'−−·−−','Ы':'−·−−','Ь':'−··−','Э':'··−··','Ю':'··−−','Я':'·−·−','A':'·−','B':'−···','C':'−·−·','D':'−··','E':'·','F':'··−·','G':'−−·','H':'····','I':'··','J':'·−−−','K':'−·−','L':'·−··','M':'−−','N':'−·','O':'−−−','P':'·−−·','Q':'−−·−','R':'·−·','S':'···','T':'−','U':'··−','V':'···−','W':'·−−','X':'−··−','Y':'−·−−','Z':'−−··','1':'·−−−−','2':'··−−−','3':'···−−','4':'····−','5':'·····','6':'−····','7':'−−···','8':'−−−··','9':'−−−−·','0':'−−−−−',' ':'/'};
+function updateMorse() {
+  const val = document.getElementById('morseInput').value.toUpperCase();
+  document.getElementById('morseOut').textContent = val ? val.split('').map(c => morseMap[c] || '').join(' ') : '· − · · ·';
+}
+function playMorse() {
+  const code = document.getElementById('morseOut').textContent;
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  let t = ctx.currentTime;
+  for (let ch of code) {
+    if (ch === '·' || ch === '−') {
+      const dur = ch === '·' ? 0.08 : 0.24, osc = ctx.createOscillator();
+      osc.frequency.value = 650; osc.connect(ctx.destination); osc.start(t); osc.stop(t + dur); t += dur + 0.08;
+    } else { t += 0.16; }
+  }
+}
+</script>
+</body>
+</html>
